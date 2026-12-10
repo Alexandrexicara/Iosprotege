@@ -1,28 +1,35 @@
-# ProtegePhone iOS
+# ProtegePhone — proteção e localização consentida de iPhones
 
-Projeto de proteção e recuperação de iPhones com aplicativo iOS, serviço de localização consentida e central web.
+O repositório agora contém a primeira implementação integrada do produto:
 
-## Escopo realista
+- API Node.js/Express com PostgreSQL (Neon), cadastro, login, tokens JWT e isolamento de dados por titular.
+- Pareamento do iPhone por código temporário de seis dígitos, de uso único e válido por 15 minutos.
+- Armazenamento de posições, consulta da última posição e histórico.
+- Fila de comandos para solicitar alarme remoto quando o aplicativo conseguir consultar a central.
+- Central web com cadastro/login, mapa OpenStreetMap, aparelhos vinculados, histórico e botão de alarme.
+- App SwiftUI com pareamento, permissão Core Location, envio de posição e consulta da fila de comandos.
+- Configuração de deploy para Render e Netlify e workflow de build do servidor.
 
-- Aplicativo iOS instalado por distribuição oficial/ad hoc autorizada e assinado pela Apple.
-- Instalação e preparação pelo Windows: o computador pode detectar o iPhone conectado por USB, orientar o pareamento e abrir o fluxo de instalação suportado. O Windows não pode instalar silenciosamente um agente privilegiado nem tornar um app impossível de remover.
-- Localização compartilhada pelo próprio iOS, com autorização explícita e indicadores/controles do sistema.
-- Central própria para receber posições, mostrar última localização, histórico e estado de conexão.
-- Alarme remoto somente quando o app e o iOS permitirem receber e executar o comando.
-- Integração MDM/Apple Business Manager somente para dispositivos supervisionados e organizações elegíveis. Não é um mecanismo universal para iPhones pessoais.
-- Integração com Buscar/Find My não presume acesso de terceiros à rede privada da Apple.
+## Links e pastas
 
-## Estrutura
+- Repositório: https://github.com/Alexandrexicara/Iosprotege
+- API: `server/`
+- Central: `dashboard/`
+- App iOS: `ios/`
+- Assistente Windows: `installer-windows/`
+- Arquitetura: `docs/architecture.md`
 
-- `ios/`: aplicativo iOS em SwiftUI (projeto Xcode a ser aberto/compilado em macOS).
-- `server/`: API da central.
-- `installer-windows/`: assistente Windows para detectar/conectar o iPhone e orientar a instalação suportada.
-- `docs/`: arquitetura, privacidade e limites da plataforma.
+## O que ainda exige configuração externa
 
-## Estado inicial
+1. Criar/conectar um banco PostgreSQL no Neon e configurar `DATABASE_URL` no Render.
+2. Criar o serviço web no Render a partir de `render.yaml`, configurar `CORS_ORIGIN` com a URL final da central e publicar.
+3. Alterar a URL da API no painel web (`dashboard/index.html`) e no Info.plist do app (`PROTEGE_API_URL`).
+4. Publicar a pasta `dashboard/` no Netlify.
+5. Abrir e assinar o app iOS em Xcode num Mac com os certificados e a distribuição Apple adequados. Este repositório não contém um IPA assinado nem um instalador Windows capaz de instalar o app no iPhone.
+6. Definir e configurar o provedor e o valor da assinatura mensal antes de cobrar clientes. A cobrança recorrente ainda não está conectada.
 
-Este repositório inicia a estrutura e a especificação. Ainda não há binário iOS instalável nem instalador Windows compilado. A compilação e assinatura do app iOS exigem Xcode em um Mac e credenciais/certificados Apple apropriados.
+## Limites obrigatórios do iOS
 
-## Segurança e privacidade
+O app solicita autorização de localização de forma explícita. O iOS pode suspender aplicativos, limitar atualizações em segundo plano e impedir execução de sons quando o app não estiver ativo. Um app comum não pode ser ocultado, tornado impossível de desinstalar ou colocado acima dos controles do proprietário. O alarme remoto é uma solicitação em fila, não uma garantia de reprodução instantânea.
 
-O produto deve ser visível ao titular, baseado em consentimento informado, revogável conforme as regras do iOS, protegido por autenticação e criptografia, e cumprir a LGPD. Não implementar rastreamento oculto, persistência contra o controle legítimo do dono, bypass de Activation Lock ou coleta sem autorização.
+A implementação deve permanecer transparente, consentida e compatível com a LGPD e as regras da Apple.
