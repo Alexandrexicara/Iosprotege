@@ -19,7 +19,12 @@ const pool = new Pool({ connectionString: databaseUrl, ssl: process.env.PGSSLMOD
 
 app.set("trust proxy", 1);
 app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") ?? true }));
+const allowedOrigins = process.env.CORS_ORIGIN?.split(",").map(value => value.trim()).filter(Boolean) ?? [];
+if (process.env.NODE_ENV === "production" && allowedOrigins.length === 0) throw new Error("CORS_ORIGIN deve conter o domínio HTTPS da central.");
+app.use(cors({ origin: (origin, callback) => {
+  if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+  return callback(new Error("Origin not allowed"), false);
+} }));
 app.use(express.json({ limit: "32kb" }));
 app.use("/v1/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false }));
 
@@ -48,7 +53,6 @@ CREATE TABLE IF NOT EXISTS device_commands (
  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), acknowledged_at TIMESTAMPTZ
 );
 `;
-await pool.query("CREATE EXTENSION IF NOT EXISTS pgcrypto");
 await pool.query(schema);
 
 type AuthRequest = express.Request & { userId?: string };
@@ -95,6 +99,7 @@ app.post("/v1/devices", requireUser, async (req: AuthRequest, res) => {
  const result = await pool.query("INSERT INTO devices(user_id,name,pairing_code_hash,pairing_expires_at) VALUES($1,$2,$3,now()+interval '15 minutes') RETURNING id,name,pairing_expires_at", [req.userId,parsed.data.name,hash(code)]);
  res.status(201).json({...result.rows[0],pairingCode:code,note:"Digite este código no app do iPhone. Ele expira em 15 minutos e só pode ser usado uma vez."});
 });
+app.use("/v1/device/pair", rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
 app.post("/v1/device/pair", async (req,res) => {
  const parsed=z.object({code:z.string().regex(/^\d{6}$/)}).safeParse(req.body);
  if(!parsed.success) return res.status(400).json({error:"invalid_pairing_code"});
