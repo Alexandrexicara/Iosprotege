@@ -10,16 +10,14 @@ struct CommandsResponse: Decodable {
     let commands: [Command]
 }
 
-enum ProtegeAPIError: Error { case invalidURL, invalidResponse, rejected }
+enum ProtegeAPIError: Error { case invalidURL, rejected }
 
 final class APIClient {
     static let shared = APIClient()
-    // Configure PROTEGE_API_URL in the Xcode target's Info.plist before building.
     private var baseURL: String {
-        Bundle.main.object(forInfoDictionaryKey: "PROTEGE_API_URL") as? String ?? "https://CONFIGURE-SUA-API.onrender.com"
+        Bundle.main.object(forInfoDictionaryKey: "PROTEGE_API_URL") as? String ?? ""
     }
-    private let defaults = UserDefaults.standard
-    private var deviceToken: String? { defaults.string(forKey: "protege.deviceToken") }
+    private var deviceToken: String? { KeychainStore.read("protege.deviceToken") }
 
     func pair(code: String) async throws {
         guard let url = URL(string: baseURL + "/v1/device/pair") else { throw ProtegeAPIError.invalidURL }
@@ -30,22 +28,23 @@ final class APIClient {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw ProtegeAPIError.rejected }
         let result = try JSONDecoder().decode(PairResponse.self, from: data)
-        defaults.set(result.deviceToken, forKey: "protege.deviceToken")
-        defaults.set(result.device.id, forKey: "protege.deviceId")
+        try KeychainStore.save(result.deviceToken, for: "protege.deviceToken")
+        UserDefaults.standard.set(result.device.id, forKey: "protege.deviceId")
     }
 
     func send(latitude: Double, longitude: Double, accuracy: Double, recordedAt: Date) async throws {
         try await authorizedRequest(path: "/v1/device/location", method: "POST", body: [
             "latitude": latitude, "longitude": longitude,
-            "accuracyMeters": accuracy,
+            "accuracyMeters": max(0, accuracy),
             "recordedAt": ISO8601DateFormatter().string(from: recordedAt)
         ])
     }
 
     func pendingCommands() async throws -> [CommandsResponse.Command] {
-        guard let url = URL(string: baseURL + "/v1/device/commands") else { throw ProtegeAPIError.invalidURL }
+        guard let url = URL(string: baseURL + "/v1/device/commands"),
+              let deviceToken else { throw ProtegeAPIError.invalidURL }
         var request = URLRequest(url: url)
-        request.setValue("Bearer " + (deviceToken ?? ""), forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer " + deviceToken, forHTTPHeaderField: "Authorization")
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw ProtegeAPIError.rejected }
         return try JSONDecoder().decode(CommandsResponse.self, from: data).commands
