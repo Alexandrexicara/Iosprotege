@@ -7,7 +7,7 @@ import Foundation
 final class LocationService: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published private(set) var lastLocation: CLLocationCoordinate2D?
     @Published private(set) var statusText = "Vincule este iPhone à sua conta"
-    @Published private(set) var isPaired = UserDefaults.standard.string(forKey: "protege.deviceToken") != nil
+    @Published private(set) var isPaired = KeychainStore.read("protege.deviceToken") != nil
     @Published private(set) var sharingEnabled = false
 
     private let manager = CLLocationManager()
@@ -44,16 +44,16 @@ final class LocationService: NSObject, ObservableObject, CLLocationManagerDelega
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         switch manager.authorizationStatus {
         case .authorizedAlways, .authorizedWhenInUse:
-            guard isPaired else { statusText = "iPhone vinculado necessário"; return }
+            guard isPaired else { statusText = "Vinculação necessária"; return }
             sharingEnabled = true
             manager.startUpdatingLocation()
             statusText = manager.authorizationStatus == .authorizedAlways
-                ? "Localização autorizada; atualizações em segundo plano sujeitas ao iOS"
+                ? "Localização autorizada; segundo plano sujeito ao iOS"
                 : "Localização autorizada durante o uso"
             startCommandPolling()
         case .denied, .restricted:
             sharingEnabled = false
-            statusText = "Permissão não concedida. Verifique os Ajustes do iPhone."
+            statusText = "Permissão não concedida. Verifique os Ajustes."
         case .notDetermined:
             statusText = "Aguardando autorização do iOS"
         @unknown default:
@@ -85,7 +85,7 @@ final class LocationService: NSObject, ObservableObject, CLLocationManagerDelega
                         AudioServicesPlaySystemSound(1005)
                         try? await APIClient.shared.acknowledge(commandId: command.id)
                     }
-                } catch { /* A próxima tentativa ocorre no próximo ciclo. */ }
+                } catch { /* Nova tentativa no próximo ciclo. */ }
                 try? await Task.sleep(for: .seconds(20))
             }
         }
