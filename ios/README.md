@@ -1,18 +1,16 @@
-# Aplicativo iOS
+# Aplicativo ProtegePhone iOS
 
-O app será implementado em SwiftUI e Core Location.
+App SwiftUI implementado com:
+- Pareamento usando código temporário emitido pela central.
+- Token do aparelho armazenado no Keychain.
+- Permissão de localização solicitada ao titular.
+- Envio de coordenadas para a API.
+- Consulta periódica da fila de alarme enquanto o app estiver executando e a localização estiver ativa.
 
-## Primeira entrega funcional
+## Configuração necessária
+Configure `PROTEGE_API_URL` no Info.plist com a URL HTTPS real do serviço Render. O valor atual é um placeholder.
 
-- Onboarding explicando o serviço.
-- Login/vinculação à conta.
-- Solicitação de autorização de localização pelo diálogo oficial do iOS.
-- Indicador claro de compartilhamento ativo.
-- Envio de posição com timestamp e precisão quando o sistema permitir.
-- Botão para pausar/desativar o compartilhamento.
+## Build e assinatura
+Este diretório contém código-fonte Swift, não um projeto Xcode completo nem um IPA. Para compilar, criar o target iOS, ativar Background Modes > Location updates, assinar e distribuir, é necessário Xcode em macOS e as credenciais/distribuição Apple correspondentes. Um PC Windows não substitui Xcode nem consegue assinar um app iOS por conta própria.
 
-## Compilação
-
-É necessário macOS com Xcode, um iPhone de teste e assinatura Apple apropriada. O Windows não compila projetos iOS com Xcode.
-
-Não adicionar código para ocultar o app, contornar permissões, impedir o titular de desinstalar ou rastrear sem consentimento.
+A execução em segundo plano é controlada pelo iOS e depende das permissões e condições do aparelho. O titular pode revogar a autorização e desinstalar o aplicativo.
