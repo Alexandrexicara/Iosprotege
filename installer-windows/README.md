@@ -1,16 +1,5 @@
-# Assistente USB para Windows
+# Assistente Windows
 
-Este componente será um assistente de conexão, não um instalador privilegiado.
+O script `detect-iphone.ps1` identifica a presença de um dispositivo Apple conectado e apresenta orientações. Ele não instala IPA, não assina aplicativos e não contorna os controles do iOS.
 
-## Funções previstas
-
-- Detectar que um iPhone foi conectado.
-- Orientar o usuário a desbloquear o aparelho e confirmar “Confiar neste computador”.
-- Verificar pré-requisitos e abrir instruções oficiais de instalação/distribuição.
-- Exibir o estado do processo e erros de driver/conexão.
-
-## Limites
-
-O assistente não pode instalar silenciosamente um app iOS arbitrário por USB, assinar código sem credenciais Apple, contornar o bloqueio de ativação, instalar um daemon oculto ou tornar o app impossível de remover. A instalação deve usar um canal Apple autorizado e consentido.
-
-A implementação do executável Windows será adicionada após definir o canal de distribuição iOS (TestFlight/App Store ou distribuição empresarial elegível).
+O Windows pode ser usado para preparar arquivos, abrir a central e acompanhar o processo, mas a compilação e assinatura do app iOS requerem Xcode em um Mac. Não existe instalação silenciosa suportada de um app comum de iPhone por USB a partir do Windows.
