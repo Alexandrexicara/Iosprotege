@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>O ProtegePhone usa sua localização para mostrar a posição do seu próprio iPhone na sua central de proteção.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Se você optar por permitir localização em segundo plano, o ProtegePhone poderá atualizar sua posição quando o iOS permitir, para o serviço de proteção contratado.</string>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>location</string>
+    </array>
+</dict>
+</plist>
