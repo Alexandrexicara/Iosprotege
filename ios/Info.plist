@@ -5,10 +5,10 @@
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>O ProtegePhone usa sua localização para mostrar a posição do seu próprio iPhone na sua central de proteção.</string>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>Se você optar por permitir localização em segundo plano, o ProtegePhone poderá atualizar sua posição quando o iOS permitir, para o serviço de proteção contratado.</string>
+    <string>Se você permitir, o ProtegePhone poderá atualizar sua posição em segundo plano quando o iOS permitir, para o serviço de proteção contratado.</string>
     <key>UIBackgroundModes</key>
-    <array>
-        <string>location</string>
-    </array>
+    <array><string>location</string></array>
+    <key>PROTEGE_API_URL</key>
+    <string>https://CONFIGURE-SUA-API.onrender.com</string>
 </dict>
 </plist>
